@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CASE FILE: THE GREAT WAR | WWI Investigation Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Rye&family=Oswald:wght@400;600;700&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cork: #b8904a;
+  --cork-mid: #c9a05e;
+  --paper: #f5e6c8;
+  --paper-dark: #e8d2a8;
+  --ink: #1a0e06;
+  --red: #b51c1c;
+  --blue-alliance: #1a4a8a;
+  --gold: #c9941c;
+  --tape: rgba(255,255,190,0.65);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body {
+  font-family:'Special Elite',cursive;
+  min-height:100vh;
+  background-color: var(--cork);
+  background-image:
+    radial-gradient(ellipse at 15% 40%, rgba(100,60,10,0.35) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 70%, rgba(80,50,5,0.25) 0%, transparent 55%),
+    url("data:image/svg+xml,%3Csvg width='6' height='6' viewBox='0 0 6 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 5L5 1M0 1L1 0M5 6L6 5' stroke='%23986828' stroke-width='0.7' opacity='0.5'/%3E%3C/svg%3E");
+  color: var(--ink);
+}
+
+/* ═══ HEADER ═══ */
+.header {
+  background: #0f0a04;
+  color: var(--paper);
+  padding: 18px 40px 0;
+  border-bottom: 5px solid var(--red);
+  display:flex; align-items:flex-end; justify-content:space-between;
+  gap: 20px;
+}
+.header-left {}
+.case-label {
+  font-family:'Oswald',sans-serif;
+  font-size:10px; letter-spacing:4px; color:var(--red);
+  text-transform:uppercase; display:block; margin-bottom:4px;
+}
+.header h1 {
+  font-family:'Rye',serif;
+  font-size:clamp(1.6em,4vw,3em);
+  letter-spacing:3px; line-height:1;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.5);
+}
+.header-sub {
+  font-size:0.78em; color:#8a7060; margin-top:5px; display:block;
+}
+.header-stamp {
+  font-family:'Oswald',sans-serif; font-size:0.68em;
+  letter-spacing:2px; color:var(--red);
+  border:2.5px solid var(--red);
+  padding:8px 14px; transform:rotate(-7deg);
+  line-height:1.5; text-align:center;
+  margin-bottom:8px; white-space:nowrap;
+  box-shadow: inset 0 0 0 1px rgba(180,30,30,0.2);
+}
+
+/* ═══ TABS ═══ */
+.tabs {
+  display:flex; flex-wrap:wrap; padding: 0 30px;
+  gap:3px; background:#0f0a04; padding-top:14px;
+}
+.tab {
+  font-family:'Oswald',sans-serif; font-size:0.78em;
+  letter-spacing:1px; padding:8px 18px;
+  background:#1e1408; color:#8a7060;
+  border:none; cursor:pointer;
+  border-top-left-radius:5px; border-top-right-radius:5px;
+  transition:all 0.2s; text-transform:uppercase;
+}
+.tab:hover { background:#2e2010; color:var(--paper); }
+.tab.active { background:var(--cork); color:var(--ink); font-weight:600; }
+
+/* ═══ BOARDS ═══ */
+.board { padding:28px 30px; display:none; }
+.board.active { display:block; }
+
+.section-title {
+  font-family:'Oswald',sans-serif; font-size:1.1em;
+  letter-spacing:3px; text-transform:uppercase;
+  color:var(--ink); background:var(--paper);
+  display:inline-block; padding:5px 16px;
+  border-left:5px solid var(--red);
+  margin-bottom:22px;
+  box-shadow:2px 3px 8px rgba(0,0,0,0.35);
+}
+
+/* ═══ ALLIANCE MAP ═══ */
+.alliance-map-outer {
+  background:var(--paper-dark);
+  box-shadow: inset 0 0 60px rgba(0,0,0,0.25), 3px 3px 12px rgba(0,0,0,0.4);
+  padding:0; overflow:hidden;
+}
+.alliance-map {
+  position:relative; width:960px; max-width:100%;
+  height:660px; margin:0 auto;
+}
+.alliance-svg {
+  position:absolute; top:0; left:0;
+  width:100%; height:100%;
+  pointer-events:none; z-index:2;
+}
+.group-label {
+  position:absolute; font-family:'Rye',serif;
+  font-size:1.05em; color:rgba(26,14,6,0.35);
+  letter-spacing:2px; z-index:1; pointer-events:none;
+}
+
+/* Country node */
+.cn {
+  position:absolute; text-align:center;
+  z-index:5; transform:translateX(-50%);
+}
+.cn .fc {
+  width:68px; height:68px; border-radius:50%;
+  display:flex; align-items:flex-end; justify-content:center;
+  padding-bottom:5px; margin:0 auto 3px;
+  box-shadow:0 2px 6px rgba(0,0,0,0.45);
+  border:3px solid; background-size:cover; background-position:center;
+  overflow:hidden;
+}
+.cn .fc .f-init {
+  font-family:'Oswald',sans-serif; font-weight:700; font-size:11px;
+  letter-spacing:1px; color:#fff; line-height:1;
+  background:rgba(0,0,0,0.45); padding:1px 5px; border-radius:2px;
+  text-shadow:0 1px 2px rgba(0,0,0,0.9);
+}
+.cn.allied .fc { border-color: var(--blue-alliance); }
+.cn.central .fc { border-color: var(--red); }
+.cn.colony .fc {
+  width:48px; height:48px;
+  border-style:dashed; opacity:0.88;
+  padding-bottom:3px;
+}
+.cn.colony .fc .f-init { font-size:8px; padding:1px 3px; }
+.cn .nl {
+  font-family:'Oswald',sans-serif; font-size:0.65em;
+  letter-spacing:1px; text-transform:uppercase;
+  background:rgba(245,230,200,0.92); padding:1px 6px;
+  white-space:nowrap; font-weight:600; display:block;
+}
+.cn .ns {
+  font-size:0.56em; color:#5a3a18;
+  background:rgba(245,230,200,0.8); padding:1px 4px;
+  display:block; white-space:nowrap;
+}
+
+.map-legend {
+  position:absolute; bottom:12px; right:14px;
+  background:var(--paper); padding:10px 14px;
+  box-shadow:2px 2px 8px rgba(0,0,0,0.3); z-index:10;
+  font-size:0.7em;
+}
+.map-legend .lt {
+  font-family:'Oswald',sans-serif; font-size:0.85em;
+  letter-spacing:2px; text-transform:uppercase; margin-bottom:6px;
+}
+.legend-row { display:flex; align-items:center; gap:8px; margin-bottom:4px; }
+.lline { width:28px; height:3px; }
+
+/* ═══ SUSPECTS ═══ */
+.suspects-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(285px, 1fr));
+  gap:26px;
+}
+.scard {
+  background:var(--paper);
+  box-shadow:3px 4px 14px rgba(0,0,0,0.45);
+  position:relative;
+  transform:rotate(var(--r,0deg));
+}
+.scard-head {
+  background:#0f0a04; color:var(--paper);
+  padding:8px 14px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.s-country {
+  font-family:'Oswald',sans-serif; font-size:0.68em;
+  letter-spacing:3px; text-transform:uppercase; color:var(--gold);
+}
+.s-flag { font-size:22px; }
+.scard-body { padding:12px 14px 16px; }
+.s-name {
+  font-family:'Rye',serif; font-size:1em;
+  border-bottom:1px solid var(--gold);
+  padding-bottom:6px; margin-bottom:6px;
+}
+.s-role {
+  font-family:'Oswald',sans-serif; font-size:0.62em;
+  letter-spacing:2px; color:#7a5030; text-transform:uppercase; margin-bottom:8px;
+}
+.s-bio { font-size:0.77em; line-height:1.65; color:#2a1408; }
+.s-motiv {
+  margin-top:10px; background:#fff8e6;
+  border-left:3px solid var(--red);
+  padding:7px 10px; font-size:0.74em;
+  line-height:1.55; font-style:italic; color:#3a1a08;
+}
+.s-mlabel {
+  font-family:'Oswald',sans-serif; font-size:0.62em;
+  letter-spacing:2px; text-transform:uppercase;
+  color:var(--red); font-style:normal; display:block; margin-bottom:3px;
+}
+.pin {
+  position:absolute; top:-11px; width:18px; height:18px;
+  background:radial-gradient(circle at 38% 35%, #ff8866, #cc1100);
+  border-radius:50%; box-shadow:0 2px 5px rgba(0,0,0,0.55); z-index:10;
+}
+
+/* ═══ TIMELINE ═══ */
+.timeline-wrap { position:relative; padding-left:54px; }
+.tl-line {
+  position:absolute; left:20px; top:0; bottom:0; width:4px;
+  background: repeating-linear-gradient(
+    to bottom, var(--red) 0,var(--red) 8px,transparent 8px,transparent 14px
+  );
+}
+.t-event { position:relative; margin-bottom:24px; }
+.t-dot {
+  position:absolute; left:-44px; top:8px;
+  width:22px; height:22px;
+  background:radial-gradient(circle at 40% 35%, #ff7755, var(--red));
+  border-radius:50%; border:3px solid #0f0a04;
+  box-shadow:0 2px 5px rgba(0,0,0,0.45); z-index:5;
+}
+.t-dot.green {
+  background:radial-gradient(circle at 40% 35%, #88ee66, #2a8822);
+  width:26px; height:26px; left:-46px;
+}
+.t-card {
+  background:var(--paper); padding:11px 16px;
+  box-shadow:2px 3px 8px rgba(0,0,0,0.35);
+  border-left:4px solid var(--red);
+}
+.t-card.blue { border-left-color: var(--blue-alliance); }
+.t-card.dark { border-left-color:#5a1010; }
+.t-card.green { border-left-color:#2a8822; }
+.t-date {
+  font-family:'Oswald',sans-serif; font-size:0.66em;
+  letter-spacing:3px; text-transform:uppercase; color:var(--red); margin-bottom:2px;
+}
+.t-title { font-family:'Rye',serif; font-size:0.95em; margin-bottom:5px; }
+.t-desc { font-size:0.76em; line-height:1.65; color:#2a1408; }
+.t-tag {
+  display:inline-block; font-family:'Oswald',sans-serif;
+  font-size:0.58em; letter-spacing:2px; text-transform:uppercase;
+  padding:2px 8px; margin-top:6px; margin-right:4px;
+}
+.tag-r { background:var(--red); color:var(--paper); }
+.tag-b { background:var(--blue-alliance); color:var(--paper); }
+.tag-p { background:#5a2a8a; color:var(--paper); }
+.tag-g { background:#2a8822; color:var(--paper); }
+.tag-d { background:#5a3a10; color:var(--paper); }
+
+/* ═══ MAIN REASON ═══ */
+.reason-outer { display:flex; justify-content:center; }
+.reason-card {
+  background:var(--paper); padding:30px 36px;
+  box-shadow:4px 5px 18px rgba(0,0,0,0.45);
+  max-width:860px; width:100%; position:relative;
+  transform:rotate(-0.4deg);
+}
+.tape-h {
+  position:absolute; top:-10px;
+  height:22px; background:var(--tape);
+  border:1px solid rgba(200,200,100,0.35);
+}
+.tape-h.t1 { left:40px; width:80px; transform:rotate(-1.5deg); }
+.tape-h.t2 { right:60px; width:60px; transform:rotate(1.8deg); }
+.r-title {
+  font-family:'Rye',serif; font-size:1.3em;
+  border-bottom:2px solid var(--gold);
+  padding-bottom:10px; margin-bottom:16px;
+}
+.r-text { font-size:0.86em; line-height:1.9; color:var(--ink); }
+.hl { background:rgba(255,220,40,0.38); padding:0 2px; }
+.r-sig {
+  margin-top:20px; text-align:right;
+  font-style:italic; font-size:0.78em; color:#6a4820;
+  border-top:1px dotted var(--gold); padding-top:10px;
+}
+
+/* ═══ SOURCES ═══ */
+.sources-card {
+  background:var(--paper); padding:26px 30px;
+  box-shadow:3px 4px 14px rgba(0,0,0,0.4);
+  max-width:740px; position:relative;
+}
+.src-title {
+  font-family:'Rye',serif; font-size:1.2em;
+  border-bottom:2px solid var(--gold);
+  padding-bottom:10px; margin-bottom:4px;
+}
+.src-item {
+  font-size:0.82em; line-height:1.75; color:var(--ink);
+  border-bottom:1px dotted var(--gold);
+  padding:10px 0;
+}
+.src-item:last-child { border-bottom:none; }
+.src-num {
+  font-family:'Oswald',sans-serif; font-size:0.65em;
+  color:var(--red); letter-spacing:2px; display:block; margin-bottom:2px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <span class="case-label">⬛ Historical Investigation Bureau | Classified Dossier ⬛</span>
+    <h1>CASE FILE: THE GREAT WAR</h1>
+    <span class="header-sub">World War I &nbsp;·&nbsp; 1914-1919 &nbsp;·&nbsp; Evidence Compiled by: Historical Investigator</span>
+  </div>
+  <div class="header-stamp">
+    TOP SECRET<br>CASE #1914-WWI<br>CAUSE: UNKNOWN<br>STATUS: ACTIVE
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="show('alliances',this)">I. Alliance Network</button>
+  <button class="tab" onclick="show('suspects',this)">II. The Suspects</button>
+  <button class="tab" onclick="show('timeline',this)">III. Timeline</button>
+  <button class="tab" onclick="show('reason',this)">IV. Main Cause</button>
+  <button class="tab" onclick="show('sources',this)">V. Sources</button>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 1: ALLIANCES                          -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="board active" id="alliances">
+  <div class="section-title">◈ The Alliance Network: Who Stood With Whom ◈</div>
+  <div class="alliance-map-outer">
+    <div class="alliance-map" id="amap">
+      <svg class="alliance-svg" id="asvg"></svg>
+
+      <div class="group-label" style="top:10px;left:20px;">ALLIED POWERS (ENTENTE)</div>
+      <div class="group-label" style="top:10px;right:20px;text-align:right;">CENTRAL POWERS</div>
+
+      <!-- ── MAIN ALLIED NATIONS ── -->
+      <div class="cn allied" id="FR" style="left:220px;top:130px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/fr.png')"><span class="f-init">FR</span></div>
+        <span class="nl">France</span>
+        <span class="ns">~8.4M soldiers</span>
+      </div>
+      <div class="cn allied" id="GB" style="left:95px;top:270px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/gb.png')"><span class="f-init">GB</span></div>
+        <span class="nl">Britain</span>
+        <span class="ns">~8.9M (empire)</span>
+      </div>
+      <div class="cn allied" id="RU" style="left:340px;top:290px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/ru.png')"><span class="f-init">RU</span></div>
+        <span class="nl">Russia</span>
+        <span class="ns">~12M soldiers</span>
+      </div>
+      <div class="cn allied" id="US" style="left:60px;top:460px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/us.png')"><span class="f-init">US</span></div>
+        <span class="nl">USA (1917)</span>
+        <span class="ns">~4.7M soldiers</span>
+      </div>
+      <div class="cn allied" id="IT" style="left:240px;top:460px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/it.png')"><span class="f-init">IT</span></div>
+        <span class="nl">Italy (1915)</span>
+        <span class="ns">~5.6M soldiers</span>
+      </div>
+      <div class="cn allied" id="SR" style="left:400px;top:400px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/rs.png')"><span class="f-init">SR</span></div>
+        <span class="nl">Serbia</span>
+        <span class="ns">~707K soldiers</span>
+      </div>
+      <div class="cn allied" id="RO" style="left:400px;top:540px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/ro.png')"><span class="f-init">RO</span></div>
+        <span class="nl">Romania</span>
+        <span class="ns">~750K soldiers</span>
+      </div>
+
+      <!-- ── ALLIED COLONIES / TERRITORIES ── -->
+      <div class="cn allied colony" id="IN" style="left:30px;top:150px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/in.png')"><span class="f-init">IN</span></div>
+        <span class="nl">India</span>
+        <span class="ns">~1.5M · British</span>
+      </div>
+      <div class="cn allied colony" id="CA" style="left:20px;top:350px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/ca.png')"><span class="f-init">CA</span></div>
+        <span class="nl">Canada</span>
+        <span class="ns">~620K · British</span>
+      </div>
+      <div class="cn allied colony" id="AU" style="left:175px;top:38px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/au.png')"><span class="f-init">AU</span></div>
+        <span class="nl">Australia</span>
+        <span class="ns">~416K · British</span>
+      </div>
+      <div class="cn allied colony" id="NZ" style="left:95px;top:580px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/nz.png')"><span class="f-init">NZ</span></div>
+        <span class="nl">New Zealand</span>
+        <span class="ns">~128K · British</span>
+      </div>
+      <div class="cn allied colony" id="DZ" style="left:320px;top:50px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/dz.png')"><span class="f-init">AL</span></div>
+        <span class="nl">Algeria</span>
+        <span class="ns">~172K · French</span>
+      </div>
+      <div class="cn allied colony" id="SN" style="left:210px;top:580px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/sn.png')"><span class="f-init">SN</span></div>
+        <span class="nl">Senegal</span>
+        <span class="ns">~189K · French</span>
+      </div>
+      <div class="cn allied colony" id="MA" style="left:110px;top:480px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/ma.png')"><span class="f-init">MO</span></div>
+        <span class="nl">Morocco</span>
+        <span class="ns">~37K · French</span>
+      </div>
+      <div class="cn allied colony" id="FI" style="left:440px;top:180px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/fi.png')"><span class="f-init">FI</span></div>
+        <span class="nl">Finland</span>
+        <span class="ns">Territory · Russian</span>
+      </div>
+      <div class="cn allied colony" id="PL" style="left:450px;top:310px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/pl.png')"><span class="f-init">PL</span></div>
+        <span class="nl">Poland</span>
+        <span class="ns">Territory · Russian</span>
+      </div>
+
+      <!-- ── MAIN CENTRAL NATIONS ── -->
+      <div class="cn central" id="DE" style="left:700px;top:130px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/de.png')"><span class="f-init">DE</span></div>
+        <span class="nl">Germany</span>
+        <span class="ns">~13.25M soldiers</span>
+      </div>
+      <div class="cn central" id="AH" style="left:790px;top:280px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/at.png')"><span class="f-init">AH</span></div>
+        <span class="nl">Austria-Hungary</span>
+        <span class="ns">~7.8M soldiers</span>
+      </div>
+      <div class="cn central" id="OT" style="left:840px;top:450px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/tr.png')"><span class="f-init">OT</span></div>
+        <span class="nl">Ottoman Empire</span>
+        <span class="ns">~2.85M soldiers</span>
+      </div>
+      <div class="cn central" id="BG" style="left:650px;top:460px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/bg.png')"><span class="f-init">BG</span></div>
+        <span class="nl">Bulgaria</span>
+        <span class="ns">~1.2M soldiers</span>
+      </div>
+
+      <!-- ── CENTRAL COLONIES / TERRITORIES ── -->
+      <div class="cn central colony" id="TZ" style="left:920px;top:50px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/tz.png')"><span class="f-init">GEA</span></div>
+        <span class="nl">Germ. E.Africa</span>
+        <span class="ns">Theater · German</span>
+      </div>
+      <div class="cn central colony" id="NA" style="left:930px;top:220px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/na.png')"><span class="f-init">GSA</span></div>
+        <span class="nl">Germ. SW Africa</span>
+        <span class="ns">Theater · German</span>
+      </div>
+      <div class="cn central colony" id="CM" style="left:600px;top:45px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/cm.png')"><span class="f-init">KAM</span></div>
+        <span class="nl">Kamerun</span>
+        <span class="ns">Theater · German</span>
+      </div>
+      <div class="cn central colony" id="SY" style="left:640px;top:570px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/sy.png')"><span class="f-init">SY</span></div>
+        <span class="nl">Syria/Palestine</span>
+        <span class="ns">Territory · Ottoman</span>
+      </div>
+      <div class="cn central colony" id="IQ" style="left:840px;top:590px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/iq.png')"><span class="f-init">MES</span></div>
+        <span class="nl">Mesopotamia</span>
+        <span class="ns">Territory · Ottoman</span>
+      </div>
+      <div class="cn central colony" id="BA" style="left:600px;top:310px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/ba.png')"><span class="f-init">BOS</span></div>
+        <span class="nl">Bosnia</span>
+        <span class="ns">Territory · A-Hungary</span>
+      </div>
+      <div class="cn central colony" id="HR" style="left:580px;top:430px;">
+        <div class="fc" style="background-image:url('https://flagcdn.com/w80/hr.png')"><span class="f-init">CRO</span></div>
+        <span class="nl">Croatia</span>
+        <span class="ns">Territory · A-Hungary</span>
+      </div>
+
+      <!-- LEGEND -->
+      <div class="map-legend">
+        <div class="lt">Map Key</div>
+        <div class="legend-row"><div class="lline" style="background:var(--blue-alliance);"></div><span>Allied Power Alliance</span></div>
+        <div class="legend-row"><div class="lline" style="background:var(--red);"></div><span>Central Power Alliance</span></div>
+        <div class="legend-row"><div class="lline" style="background:var(--blue-alliance);border-top:2px dashed var(--blue-alliance);height:0;margin-top:1px;"></div><span>Allied Colony / Territory</span></div>
+        <div class="legend-row"><div class="lline" style="background:var(--red);border-top:2px dashed var(--red);height:0;margin-top:1px;"></div><span>Central Colony / Territory</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 2: SUSPECTS                           -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="board" id="suspects">
+  <div class="section-title">◈ The Suspects: Leaders &amp; Their Motives ◈</div>
+  <div class="suspects-grid">
+
+    <!-- GERMANY -->
+    <div class="scard" style="--r:-1.5deg;">
+      <div class="pin" style="right:20px;"></div>
+      <div class="scard-head">
+        <div><div class="s-country">🇩🇪 Germany</div></div>
+        
+      </div>
+      <div class="scard-body">
+        <div class="s-name">Kaiser Wilhelm II</div>
+        <div class="s-role">Emperor of Germany · Reigned 1888-1918</div>
+        <div class="s-bio">Born in 1859, Wilhelm II was the grandson of Britain's Queen Victoria and became German Emperor at age 29. Known for his volatile temper, insecurity about his withered arm, and grandiose nationalism, he presided over Germany's explosive industrial and military growth. When his heir Archduke Franz Ferdinand was assassinated, Wilhelm issued Austria-Hungary the infamous "blank check" of unconditional German support, a decision that made a continental war nearly certain.</div>
+        <div class="s-motiv">
+          <span class="s-mlabel">▸ Motivation</span>
+          Wilhelm wanted Germany to have a global empire equal to Britain's, which he called a "place in the sun." He saw the alliance system as Germany's chance to smash the Franco-Russian encirclement and establish German dominance over Europe.
+        </div>
+      </div>
+    </div>
+
+    <!-- FRANCE -->
+    <div class="scard" style="--r:1.2deg;">
+      <div class="pin" style="left:22px; background:radial-gradient(circle at 38% 35%,#6688ff,#1133cc);"></div>
+      <div class="scard-head">
+        <div><div class="s-country">🇫🇷 France</div></div>
+        
+      </div>
+      <div class="scard-body">
+        <div class="s-name">Raymond Poincaré</div>
+        <div class="s-role">President of France · In office 1913-1920</div>
+        <div class="s-bio">Born in 1860 in Bar-le-Duc, Lorraine, a region seized by Germany after the Franco-Prussian War of 1871. Poincaré grew up with a deep personal resentment of German power etched into him from childhood. A sharp-minded lawyer and politician, he was in the midst of a state visit to Russia aboard a warship when the July Crisis erupted. He was regarded as a hardliner who refused to counsel restraint to Russia during those critical days.</div>
+        <div class="s-motiv">
+          <span class="s-mlabel">▸ Motivation</span>
+          Poincaré burned to reclaim Alsace-Lorraine from Germany and restore French honor after the humiliation of 1871. He also sought to uphold the Franco-Russian alliance and prevent Germany from dominating the European continent.
+        </div>
+      </div>
+    </div>
+
+    <!-- BRITAIN -->
+    <div class="scard" style="--r:-0.7deg;">
+      <div class="pin" style="right:28px; background:radial-gradient(circle at 38% 35%,#aaddff,#1155aa);"></div>
+      <div class="scard-head">
+        <div><div class="s-country">🇬🇧 Britain</div></div>
+        
+      </div>
+      <div class="scard-body">
+        <div class="s-name">H.H. Asquith</div>
+        <div class="s-role">Prime Minister of Britain · In office 1908-1916</div>
+        <div class="s-bio">Herbert Henry Asquith, born in 1852, was a Liberal Prime Minister who initially hoped to keep Britain out of the crisis unfolding in Europe. He faced a deeply divided cabinet; several ministers threatened to resign rather than go to war over a Balkan dispute. Germany's invasion of neutral Belgium, whose neutrality Britain had guaranteed since 1839, handed Asquith the legal and moral justification needed to bring the entire cabinet on board for war, declared on August 4, 1914.</div>
+        <div class="s-motiv">
+          <span class="s-mlabel">▸ Motivation</span>
+          Britain entered to uphold Belgian neutrality and preserve the balance of power in Europe. Allowing Germany to dominate the continent and its Atlantic coastline would have been an existential threat to the British Empire and its global trade routes.
+        </div>
+      </div>
+    </div>
+
+    <!-- USA -->
+    <div class="scard" style="--r:1.8deg;">
+      <div class="pin" style="left:18px; background:radial-gradient(circle at 38% 35%,#ffee88,#cc8800);"></div>
+      <div class="scard-head">
+        <div><div class="s-country">🇺🇸 United States</div></div>
+        
+      </div>
+      <div class="scard-body">
+        <div class="s-name">Woodrow Wilson</div>
+        <div class="s-role">28th President of the USA · In office 1913-1921</div>
+        <div class="s-bio">Born in 1856 in Virginia, Woodrow Wilson was a former Princeton University president and academic idealist before entering politics. He won re-election in 1916 on the slogan "He kept us out of war." Yet just months later he stood before Congress asking for a declaration of war. The shift was driven by two explosive developments: Germany's unrestricted submarine warfare, which was sinking American ships, and the Zimmermann Telegram, a secret German proposal that Mexico attack the U.S. in exchange for help recovering Texas, New Mexico, and Arizona.</div>
+        <div class="s-motiv">
+          <span class="s-mlabel">▸ Motivation</span>
+          Wilson framed U.S. entry as a moral crusade to "make the world safe for democracy." In practical terms, America could not allow Germany to dominate Europe, threaten American ships and lives, and potentially arm a hostile neighbor on its southern border.
+        </div>
+      </div>
+    </div>
+
+    <!-- RUSSIA -->
+    <div class="scard" style="--r:-1.9deg;">
+      <div class="pin" style="right:22px; background:radial-gradient(circle at 38% 35%,#ff6644,#bb1100);"></div>
+      <div class="scard-head">
+        <div><div class="s-country">🇷🇺 Russia</div></div>
+        
+      </div>
+      <div class="scard-body">
+        <div class="s-name">Tsar Nicholas II</div>
+        <div class="s-role">Emperor of Russia · Reigned 1894-1917</div>
+        <div class="s-bio">Nicholas II, born in 1868, was the last Tsar of Russia, a well-meaning but deeply indecisive ruler who was easily swayed by advisors and his wife. Russia in 1914 was a massive, internally fragile empire rocked by social unrest and revolutionary movements. After Austria-Hungary issued its ultimatum to Serbia, Nicholas was torn between mobilizing to defend Russia's Slavic allies and backing down to avoid a catastrophic war his country was not ready to fight. He chose to mobilize, triggering Germany's own mobilization and the cascade to war.</div>
+        <div class="s-motiv">
+          <span class="s-mlabel">▸ Motivation</span>
+          Nicholas was driven by Pan-Slavic nationalism; Russia saw itself as the protector of all Slavic peoples, including Serbia. He also coveted Russian control of the Bosphorus Straits and calculated that failing to defend Serbia would be an irreversible blow to Russian prestige.
+        </div>
+      </div>
+    </div>
+
+    <!-- AUSTRIA-HUNGARY -->
+    <div class="scard" style="--r:0.8deg;">
+      <div class="pin" style="left:24px; background:radial-gradient(circle at 38% 35%,#cc99ff,#661188);"></div>
+      <div class="scard-head">
+        <div><div class="s-country">🇦🇹 Austria-Hungary</div></div>
+        
+      </div>
+      <div class="scard-body">
+        <div class="s-name">Emperor Franz Joseph I</div>
+        <div class="s-role">Austro-Hungarian Emperor · Reigned 1848-1916</div>
+        <div class="s-bio">Franz Joseph I, born in 1830, ruled for a staggering 68 years, making him the third-longest-reigning monarch in European history. By 1914 he was 83 years old, a frail and deeply melancholy figure who had already buried his wife (assassinated in 1898) and his son (suicide in 1889). The murder of Archduke Franz Ferdinand, his nephew and chosen successor, was the final blow in a life defined by personal tragedy and imperial erosion. His advisors pressed for a punishing war against Serbia, and he consented.</div>
+        <div class="s-motiv">
+          <span class="s-mlabel">▸ Motivation</span>
+          Franz Joseph was determined to crush Serbian nationalism before it tore the multi-ethnic Austro-Hungarian Empire apart from within. With Germany's "blank check" in hand, he issued an ultimatum to Serbia deliberately designed to be rejected, providing justification for war.
+        </div>
+      </div>
+    </div>
+
+    <!-- OTTOMAN EMPIRE -->
+    <div class="scard" style="--r:-0.6deg;">
+      <div class="pin" style="right:20px; background:radial-gradient(circle at 38% 35%,#ff6644,#bb1100);"></div>
+      <div class="scard-head">
+        <div><div class="s-country">🇹🇷 Ottoman Empire</div></div>
+        
+      </div>
+      <div class="scard-body">
+        <div class="s-name">Enver Pasha</div>
+        <div class="s-role">Minister of War · Real Power Behind Sultan Mehmed V</div>
+        <div class="s-bio">Born in 1881, Enver Pasha was a military officer and leader of the Young Turks movement that had seized control of the declining Ottoman Empire. While Sultan Mehmed V served as a largely ceremonial figurehead, Enver Pasha controlled Ottoman foreign and military policy. He had trained with the German military and held strong pro-German sympathies. In August 1914 he secretly signed an alliance with Germany, then in October ordered Ottoman warships flying German colors to bombard Russian ports, forcing the Ottoman Empire into the war.</div>
+        <div class="s-motiv">
+          <span class="s-mlabel">▸ Motivation</span>
+          Enver believed a German victory would allow the Ottomans to recover territory lost to Russia and reverse decades of imperial decline, as the empire had long been called "the sick man of Europe." He also dreamed of building a Pan-Turkic empire stretching into Central Asia.
+        </div>
+      </div>
+    </div>
+
+    <!-- ITALY -->
+    <div class="scard" style="--r:1.4deg;">
+      <div class="pin" style="left:20px; background:radial-gradient(circle at 38% 35%,#88ff88,#228822);"></div>
+      <div class="scard-head">
+        <div><div class="s-country">🇮🇹 Italy</div></div>
+        
+      </div>
+      <div class="scard-body">
+        <div class="s-name">Antonio Salandra</div>
+        <div class="s-role">Prime Minister of Italy · In office 1914-1916</div>
+        <div class="s-bio">Antonio Salandra, born in 1853, was Italy's Prime Minister when the war began. Despite Italy being a formal member of the Triple Alliance with Germany and Austria-Hungary, Salandra declared neutrality in August 1914, arguing the alliance was defensive and Austria-Hungary had been the aggressor. He then secretly opened negotiations with both sides, effectively auctioning Italy's participation to the highest bidder. The Entente's offer, specifically territorial gains including Trento, Trieste, and parts of Dalmatia, won his signature on the secret Treaty of London in April 1915.</div>
+        <div class="s-motiv">
+          <span class="s-mlabel">▸ Motivation</span>
+          Salandra openly called his policy "sacro egoismo," meaning sacred self-interest. Italy switched sides and declared war on Austria-Hungary in May 1915 purely to gain the Italian-speaking Austrian territories it had coveted since unification. Italy was the ultimate opportunist of the war.
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 3: TIMELINE                           -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="board" id="timeline">
+  <div class="section-title">◈ War Timeline: From Assassination to Peace Treaty ◈</div>
+  <div class="timeline-wrap">
+    <div class="tl-line"></div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card">
+        <div class="t-date">June 28, 1914 · Sarajevo, Bosnia</div>
+        <div class="t-title">The Assassination of Archduke Franz Ferdinand</div>
+        <div class="t-desc">Archduke Franz Ferdinand, heir to the Austro-Hungarian throne, and his wife Sophie were shot and killed in their open car in Sarajevo by Gavrilo Princip, a 19-year-old Bosnian-Serb nationalist connected to the secret society known as the Black Hand. An earlier grenade attack that morning had failed, and Princip encountered the Archduke's car only after it took a wrong turn, making chance a co-author of the catastrophe. This single act triggered the July Crisis and set the alliance system on a collision course with itself.</div>
+        <span class="t-tag tag-r">Catalyst Event</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card blue">
+        <div class="t-date">July 28, 1914 · Vienna, Austria-Hungary</div>
+        <div class="t-title">Austria-Hungary Declares War on Serbia</div>
+        <div class="t-desc">After Serbia partially rejected Austria-Hungary's deliberately harsh 10-point ultimatum, Austria-Hungary formally declared war on Serbia on July 28, exactly one month after the assassination. This was the official opening of World War I. Russia immediately began mobilizing its forces in defense of Serbia, which triggered Germany's mobilization, which in turn triggered France and Britain's entry into the conflict.</div>
+        <span class="t-tag tag-b">Declaration of War</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card">
+        <div class="t-date">August 1-4, 1914 · Europe-Wide</div>
+        <div class="t-title">The Chain of Declarations: Europe Goes to War</div>
+        <div class="t-desc">Germany declared war on Russia on August 1 and on France on August 3. Executing the Schlieffen Plan, German forces invaded neutral Belgium to attack France from the north. When Germany refused British demands to respect Belgian neutrality, guaranteed since 1839, and Britain declared war on Germany on August 4. Within one week, a regional Balkan assassination had become a full continental war involving every great power in Europe.</div>
+        <span class="t-tag tag-b">Declarations of War</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card dark">
+        <div class="t-date">September 5-12, 1914 · Marne River, France</div>
+        <div class="t-title">First Battle of the Marne</div>
+        <div class="t-desc">German forces had swept through Belgium and driven deep into France under the Schlieffen Plan, coming within 30 miles of Paris. At the First Battle of the Marne, French and British forces launched a massive counterattack, aided famously by hundreds of Paris taxi cabs rushing 6,000 reserve troops to the front. The German advance was halted and forces retreated northward. This critical Allied victory ended Germany's hopes for a swift victory and forced both sides into the grinding trench warfare that would define the next four years.</div>
+        <span class="t-tag tag-d">Major Battle</span>
+        <span class="t-tag tag-p">Turning Point</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card dark">
+        <div class="t-date">April 25, 1915 - January 9, 1916 · Gallipoli, Ottoman Empire</div>
+        <div class="t-title">The Gallipoli Campaign</div>
+        <div class="t-desc">Allied forces, primarily from Britain, Australia, New Zealand, and France, launched an amphibious invasion of the Gallipoli Peninsula in Ottoman Turkey, conceived largely by First Lord of the Admiralty Winston Churchill. The goal was to knock the Ottomans out of the war, open a supply route to Russia, and capture Constantinople. The campaign was a catastrophic failure: Allied forces were pinned down on the beaches under murderous Turkish fire for eight months, suffering approximately 250,000 casualties before a humiliating evacuation was completed in January 1916.</div>
+        <span class="t-tag tag-d">Campaign</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card dark">
+        <div class="t-date">July 1 - November 18, 1916 · Somme River, France</div>
+        <div class="t-title">Battle of the Somme</div>
+        <div class="t-desc">The Battle of the Somme was one of the deadliest battles in human history. On the very first day, July 1, 1916, the British Army alone suffered 57,470 casualties, the single bloodiest day in British military history. Launched by British and French forces to relieve pressure on Verdun and break the German lines, the battle lasted nearly five months and advanced the Allied line by only a few miles at a cost of over one million total casualties. The Somme became the defining symbol of the senseless slaughter of trench warfare.</div>
+        <span class="t-tag tag-d">Major Battle</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card blue">
+        <div class="t-date">April 6, 1917 · Washington D.C., USA</div>
+        <div class="t-title">The United States Enters the War</div>
+        <div class="t-desc">President Woodrow Wilson asked Congress to declare war on Germany on April 2, 1917, and Congress complied four days later. Two events had shattered American neutrality: Germany's resumption of unrestricted submarine warfare, which had sunk American ships including the passenger liner RMS Lusitania (killing 1,198 people in 1915), and the Zimmermann Telegram, a secret German message proposing that Mexico ally with Germany to attack the U.S. in exchange for help reclaiming Texas, New Mexico, and Arizona. American troops and industrial power ultimately tipped the balance decisively toward the Allies.</div>
+        <span class="t-tag tag-p">Turning Point</span>
+        <span class="t-tag tag-b">U.S. Entry</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card dark">
+        <div class="t-date">July 31 - November 10, 1917 · Ypres, Belgium</div>
+        <div class="t-title">Battle of Passchendaele (Third Battle of Ypres)</div>
+        <div class="t-desc">British and Commonwealth forces under Field Marshal Douglas Haig launched a major offensive in the Ypres Salient, Belgium, aiming to advance toward the Belgian coast and destroy German submarine bases. Torrential rainfall turned the battlefield into a vast swamp of deep, sucking mud; soldiers drowned in shell craters and horses disappeared beneath the surface. After months of horrific fighting, Allied forces advanced approximately five miles and captured the ruined village of Passchendaele at a cost of roughly 500,000 casualties on both sides. The battle became the most notorious symbol of futile attrition warfare.</div>
+        <span class="t-tag tag-d">Major Battle</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot"></div>
+      <div class="t-card dark">
+        <div class="t-date">August 8 - November 11, 1918 · Western Front, France</div>
+        <div class="t-title">The Hundred Days Offensive: Germany Collapses</div>
+        <div class="t-desc">Beginning with the Battle of Amiens on August 8, 1918, which German General Erich Ludendorff called "the black day of the German Army," after which the Allies launched a series of devastating coordinated offensives that broke through German lines across the Western Front. German forces retreated rapidly, revolution erupted in German cities, Kaiser Wilhelm II abdicated on November 9, and a new German civilian government immediately sought an armistice. Germany's military power was broken beyond recovery in fewer than 100 days.</div>
+        <span class="t-tag tag-p">Final Offensive</span>
+        <span class="t-tag tag-d">Germany Breaks</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot green"></div>
+      <div class="t-card green">
+        <div class="t-date">November 11, 1918 · Compiègne Forest, France</div>
+        <div class="t-title">The Armistice: Silence on the Western Front</div>
+        <div class="t-desc">At 5:00 AM on November 11, 1918, an armistice between the Allied powers and Germany was signed in a railway carriage in the Compiègne Forest, France. Fighting ceased at the 11th hour of the 11th day of the 11th month, a moment now commemorated annually as Remembrance Day. Germany agreed to withdraw all forces, surrender massive quantities of weapons and ships, and accept Allied occupation of the Rhineland. The four-year war that killed an estimated 20 million people went suddenly, shockingly silent.</div>
+        <span class="t-tag tag-g">Armistice</span>
+      </div>
+    </div>
+
+    <div class="t-event">
+      <div class="t-dot green"></div>
+      <div class="t-card green">
+        <div class="t-date">June 28, 1919 · Palace of Versailles, France</div>
+        <div class="t-title">Treaty of Versailles: The Peace That May Have Ended Peace</div>
+        <div class="t-desc">Exactly five years after the assassination of Archduke Franz Ferdinand, Germany signed the Treaty of Versailles in the Hall of Mirrors at the Palace of Versailles. Under Article 231, the "war guilt clause," under which Germany was forced to accept sole responsibility for the war, pay crippling reparations of 132 billion gold marks, surrender 13% of its territory and all overseas colonies, and reduce its military to 100,000 men. The German delegation signed under bitter protest. Many historians argue the humiliating terms created the resentment that fueled the rise of Adolf Hitler and made World War II nearly inevitable.</div>
+        <span class="t-tag tag-g">Peace Treaty Signed</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 4: MAIN REASON                        -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="board" id="reason">
+  <div class="section-title">◈ The Verdict: Investigator's Conclusion ◈</div>
+  <div class="reason-outer">
+    <div class="reason-card">
+      <div class="tape-h t1"></div>
+      <div class="tape-h t2"></div>
+      <div class="r-title">🔍 The Main Cause of World War I: Analyst's Assessment</div>
+      <p class="r-text">
+        The true cause of World War I was not the assassination of Archduke Franz Ferdinand on June 28, 1914, which was only the spark that ignited a powder keg packed for decades. The real cause was the dangerous combination of four interlocking forces historians summarize as <span class="hl">MAIN: Militarism, Alliances, Imperialism, and Nationalism</span>. European powers had spent the years before 1914 building enormous armies and navies, glorifying military strength, and treating war as not only inevitable but necessary and even noble, creating a culture in which mobilization felt natural and restraint felt cowardly. The rigid alliance system transformed every local crisis into a global emergency: the Triple Entente of France, Britain, and Russia on one side and the Triple Alliance of Germany, Austria-Hungary, and Italy on the other meant that a war between any two nations would automatically pull in all the others like a row of falling dominoes, turning a Balkan assassination into a world war within six weeks. Imperial competition poured fuel onto this fire, as <span class="hl">Germany, a rapidly rising industrial giant, felt blocked from gaining the overseas colonies and global status it believed it deserved</span>, fueling a bitter rivalry with Britain and France that expressed itself in arms races, diplomatic crises, and mutual suspicion. Nationalism was perhaps the most explosive force of all: not just the Pan-Germanic ambitions of Kaiser Wilhelm II or France's burning desire to reclaim Alsace-Lorraine, but most dangerously the tide of Slavic nationalism sweeping the Balkans, where groups like the Black Hand in Serbia actively worked to destroy the Austro-Hungarian Empire through terrorism and destabilization, turning the region into a crisis zone so unstable it was called "the powder keg of Europe." Taken together, these forces had created a situation in which the great powers of Europe were not merely willing to go to war; they were in many ways looking for a reason, and the bullets fired in Sarajevo gave them exactly that.
+      </p>
+      <div class="r-sig"> Filed by: Historical Investigator &nbsp;|&nbsp; Case #1914-WWI &nbsp;|&nbsp; Conclusion: GUILTY: ALL PARTIES</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SECTION 5: SOURCES                            -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="board" id="sources">
+  <div class="section-title">◈ Evidence Log: Sources Cited ◈</div>
+  <div class="sources-card">
+    <div class="src-title">📋 Bibliography: MLA Format</div>
+
+    <div class="src-item">
+      <span class="src-num">SOURCE 01</span>
+      Keegan, John. <em>The First World War</em>. Alfred A. Knopf, 1999.
+    </div>
+
+    <div class="src-item">
+      <span class="src-num">SOURCE 02</span>
+      MacMillan, Margaret. <em>The War That Ended Peace: The Road to 1914</em>. Random House, 2013.
+    </div>
+
+    <div class="src-item">
+      <span class="src-num">SOURCE 03</span>
+      "World War I." <em>Encyclopaedia Britannica</em>, Encyclopaedia Britannica, Inc., 2024, www.britannica.com/event/World-War-I. Accessed 18 May 2026.
+    </div>
+
+    <div class="src-item">
+      <span class="src-num">SOURCE 04</span>
+      Gilbert, Martin. <em>The Somme: The Heroism and Horror of War</em>. Henry Holt and Company, 2006.
+    </div>
+
+    <div class="src-item">
+      <span class="src-num">SOURCE 05</span>
+      "Causes of World War I." <em>Khan Academy</em>, Khan Academy, www.khanacademy.org/humanities/world-history/euro-hist/WWI-tutorial/a/what-were-the-causes-of-world-war-i. Accessed 18 May 2026.
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- JAVASCRIPT                                    -->
+<!-- ══════════════════════════════════════════════ -->
+<script>
+function show(id, btn) {
+  document.querySelectorAll('.board').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'alliances') setTimeout(drawLines, 60);
+}
+
+function nodeCenter(id) {
+  const container = document.getElementById('amap');
+  const el = document.getElementById(id);
+  if (!el || !container) return null;
+  const cr = container.getBoundingClientRect();
+  const er = el.getBoundingClientRect();
+  return {
+    x: er.left - cr.left + er.width / 2,
+    y: er.top  - cr.top  + er.height / 2
+  };
+}
+
+function line(svg, id1, id2, color, dashed, w) {
+  const p1 = nodeCenter(id1), p2 = nodeCenter(id2);
+  if (!p1 || !p2) return;
+  const el = document.createElementNS('http://www.w3.org/2000/svg','line');
+  el.setAttribute('x1', p1.x); el.setAttribute('y1', p1.y);
+  el.setAttribute('x2', p2.x); el.setAttribute('y2', p2.y);
+  el.setAttribute('stroke', color);
+  el.setAttribute('stroke-width', w || 2.5);
+  el.setAttribute('opacity', dashed ? '0.55' : '0.78');
+  if (dashed) el.setAttribute('stroke-dasharray','6,5');
+  svg.appendChild(el);
+}
+
+function drawLines() {
+  const svg = document.getElementById('asvg');
+  if (!svg) return;
+  svg.innerHTML = '';
+
+  // ── Allied main alliances
+  line(svg,'FR','GB','#1a4a8a',false,3.0);
+  line(svg,'FR','RU','#1a4a8a',false,3.0);
+  line(svg,'GB','RU','#1a4a8a',false,2.2);
+  line(svg,'GB','US','#1a4a8a',false,2.0);
+  line(svg,'RU','SR','#1a4a8a',false,2.0);
+  line(svg,'RU','RO','#1a4a8a',false,2.0);
+  line(svg,'FR','IT','#1a4a8a',false,2.0);
+  line(svg,'GB','IT','#1a4a8a',false,1.6);
+
+  // ── Central main alliances
+  line(svg,'DE','AH','#b51c1c',false,3.0);
+  line(svg,'DE','OT','#b51c1c',false,2.2);
+  line(svg,'AH','BG','#b51c1c',false,2.0);
+  line(svg,'AH','OT','#b51c1c',false,2.0);
+  line(svg,'DE','BG','#b51c1c',false,1.6);
+
+  // ── Allied colony ties (dashed)
+  line(svg,'GB','IN','#4a7ab0',true,1.6);
+  line(svg,'GB','CA','#4a7ab0',true,1.6);
+  line(svg,'GB','AU','#4a7ab0',true,1.6);
+  line(svg,'GB','NZ','#4a7ab0',true,1.6);
+  line(svg,'FR','DZ','#4a7ab0',true,1.6);
+  line(svg,'FR','SN','#4a7ab0',true,1.6);
+  line(svg,'FR','MA','#4a7ab0',true,1.6);
+  line(svg,'RU','FI','#4a7ab0',true,1.6);
+  line(svg,'RU','PL','#4a7ab0',true,1.6);
+
+  // ── Central colony ties (dashed)
+  line(svg,'DE','TZ','#aa2020',true,1.6);
+  line(svg,'DE','NA','#aa2020',true,1.6);
+  line(svg,'DE','CM','#aa2020',true,1.6);
+  line(svg,'OT','SY','#aa2020',true,1.6);
+  line(svg,'OT','IQ','#aa2020',true,1.6);
+  line(svg,'AH','BA','#aa2020',true,1.6);
+  line(svg,'AH','HR','#aa2020',true,1.6);
+}
+
+window.addEventListener('load', () => setTimeout(drawLines, 300));
+window.addEventListener('resize', drawLines);
+</script>
+</body>
+</html>
